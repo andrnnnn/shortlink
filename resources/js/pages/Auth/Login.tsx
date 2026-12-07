@@ -8,7 +8,7 @@ export default function Login() {
             <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12 text-ink">
                 <div className="w-full max-w-sm">
                     <div className="mb-8 flex flex-col gap-1.5">
-                        <span className="font-serif text-4xl tracking-tight text-ink">Shortlink</span>
+                        <span className="text-3xl font-bold tracking-tight text-ink">Shortlink</span>
                         <p className="text-sm text-ink-muted">
                             Masuk untuk mengelola tautan dan melihat statistik klik.
                         </p>

@@ -221,7 +221,7 @@ export default function Index({ links, stats }: PageProps) {
                 <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-xs">
                     <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
                         <div className="flex items-baseline gap-3">
-                            <span className="font-serif text-3xl tracking-tight text-ink">Shortlink</span>
+                            <span className="text-xl font-bold tracking-tight text-ink">Shortlink</span>
                             {currentUser && (
                                 <span className="hidden text-xs text-ink-muted sm:inline">{currentUser.name}</span>
                             )}
@@ -242,7 +242,7 @@ export default function Index({ links, stats }: PageProps) {
                             <button
                                 type="button"
                                 onClick={openCreateForm}
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-xs font-medium text-white shadow-2xs transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:text-sm"
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-medium text-white shadow-2xs transition hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:text-sm"
                             >
                                 <PlusIcon />
                                 <span>Buat tautan</span>
@@ -275,19 +275,19 @@ export default function Index({ links, stats }: PageProps) {
                     <section aria-label="Ringkasan" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                         <div className="rounded-2xl border border-line bg-surface p-5 shadow-2xs">
                             <p className="text-xs font-medium text-ink-muted">Total tautan</p>
-                            <p className="mt-2 font-serif text-4xl tracking-tight text-ink tabular-nums">
+                            <p className="mt-2 text-3xl font-bold tracking-tight text-ink tabular-nums">
                                 {stats.total_links}
                             </p>
                         </div>
                         <div className="rounded-2xl border border-line bg-surface p-5 shadow-2xs">
                             <p className="text-xs font-medium text-ink-muted">Tautan aktif</p>
-                            <p className="mt-2 font-serif text-4xl tracking-tight text-emerald-700 tabular-nums">
+                            <p className="mt-2 text-3xl font-bold tracking-tight text-ink tabular-nums">
                                 {stats.active_links}
                             </p>
                         </div>
                         <div className="rounded-2xl border border-line bg-surface p-5 shadow-2xs">
                             <p className="text-xs font-medium text-ink-muted">Total klik</p>
-                            <p className="mt-2 font-serif text-4xl tracking-tight text-brand tabular-nums">
+                            <p className="mt-2 text-3xl font-bold tracking-tight text-brand tabular-nums">
                                 {stats.total_clicks}
                             </p>
                         </div>
@@ -300,7 +300,7 @@ export default function Index({ links, stats }: PageProps) {
                         >
                             <div className="mb-5 flex items-center justify-between gap-4 border-b border-line pb-3.5">
                                 <div>
-                                    <h2 className="font-serif text-2xl tracking-tight text-ink">
+                                    <h2 className="text-lg font-semibold tracking-tight text-ink">
                                         {editingLink ? `Ubah /${editingLink.slug}` : 'Buat tautan pendek'}
                                     </h2>
                                     <p className="text-xs text-ink-muted">

@@ -97,7 +97,7 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h1 className="font-serif text-3xl tracking-tight text-ink">
+                                    <h1 className="text-2xl font-bold tracking-tight text-ink">
                                         {link.title?.trim() || `/${link.slug}`}
                                     </h1>
                                     {link.is_expired ? (
@@ -129,7 +129,7 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
 
                             <div className="shrink-0 rounded-xl border border-line bg-canvas px-4 py-3 text-left sm:text-right">
                                 <p className="text-[11px] font-medium text-ink-muted">Total klik</p>
-                                <p className="font-serif text-4xl tracking-tight text-brand tabular-nums">
+                                <p className="text-3xl font-bold tracking-tight text-brand tabular-nums">
                                     {link.clicks_count}
                                 </p>
                             </div>

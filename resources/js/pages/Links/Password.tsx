@@ -17,7 +17,7 @@ export default function Password({ slug, title }: Props) {
                             <LockIcon />
                             <span>Tautan dilindungi</span>
                         </span>
-                        <h1 className="mt-1 font-serif text-3xl tracking-tight text-ink">
+                        <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">
                             {title?.trim() || `/${slug}`}
                         </h1>
                         <p className="text-sm text-ink-muted">

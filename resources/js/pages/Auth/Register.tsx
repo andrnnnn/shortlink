@@ -8,7 +8,7 @@ export default function Register() {
             <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12 text-ink">
                 <div className="w-full max-w-sm">
                     <div className="mb-8 flex flex-col gap-1.5">
-                        <h1 className="font-serif text-4xl tracking-tight text-ink">Buat akun</h1>
+                        <h1 className="text-3xl font-bold tracking-tight text-ink">Buat akun</h1>
                         <p className="text-sm text-ink-muted">
                             Buat tautan pendek, atur masa aktif, dan pantau klik secara langsung.
                         </p>
