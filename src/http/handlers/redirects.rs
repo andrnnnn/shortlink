@@ -1,5 +1,5 @@
 use laravel::hash::{self, Password};
-use laravel::inertia::{self, props};
+use laravel::inertia::{self, HttpResponse, props};
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
@@ -54,7 +54,10 @@ pub async fn show(Params(slug): Params<String>, request: Request) -> laravel::Re
     Ok(Redirect::to(&link.target_url).into_response())
 }
 
-pub async fn unlock(Params(slug): Params<String>, Valid(input): Valid<UnlockLinkInput>) -> laravel::Result<Redirect> {
+pub async fn unlock(
+    Params(slug): Params<String>,
+    Valid(input): Valid<UnlockLinkInput>,
+) -> laravel::Result<HttpResponse> {
     let link = Link::query()
         .filter(Link::slug.eq(&slug))
         .first()
@@ -80,5 +83,5 @@ pub async fn unlock(Params(slug): Params<String>, Valid(input): Valid<UnlockLink
     .dispatch()
     .await?;
 
-    Ok(Redirect::to(&link.target_url))
+    inertia::location(&link.target_url)
 }
