@@ -13,7 +13,7 @@ export default function Password({ slug, title }: Props) {
             <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12 text-ink">
                 <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-xs sm:p-7">
                     <div className="mb-5 flex flex-col gap-1.5">
-                        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">
+                        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300">
                             <LockIcon />
                             <span>Tautan dilindungi</span>
                         </span>
@@ -44,7 +44,7 @@ export default function Password({ slug, title }: Props) {
                                         className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
                                     />
                                     {errors.password && (
-                                        <p id="password-error" className="text-xs font-medium text-red-600">
+                                        <p id="password-error" className="text-xs font-medium text-red-400">
                                             {errors.password}
                                         </p>
                                     )}

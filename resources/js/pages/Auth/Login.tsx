@@ -34,7 +34,7 @@ export default function Login() {
                                             className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
                                         />
                                         {errors.email && (
-                                            <p id="email-error" className="text-xs font-medium text-red-600">
+                                            <p id="email-error" className="text-xs font-medium text-red-400">
                                                 {errors.email}
                                             </p>
                                         )}
@@ -56,7 +56,7 @@ export default function Login() {
                                             className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
                                         />
                                         {errors.password && (
-                                            <p id="password-error" className="text-xs font-medium text-red-600">
+                                            <p id="password-error" className="text-xs font-medium text-red-400">
                                                 {errors.password}
                                             </p>
                                         )}

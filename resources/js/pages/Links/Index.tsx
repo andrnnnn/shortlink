@@ -242,7 +242,7 @@ export default function Index({ links, stats }: PageProps) {
                             <button
                                 type="button"
                                 onClick={openCreateForm}
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-medium text-white shadow-2xs transition hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:text-sm"
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-canvas shadow-2xs transition hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:text-sm"
                             >
                                 <PlusIcon />
                                 <span>Buat tautan</span>
@@ -281,7 +281,7 @@ export default function Index({ links, stats }: PageProps) {
                         </div>
                         <div className="rounded-2xl border border-line bg-surface p-5 shadow-2xs">
                             <p className="text-xs font-medium text-ink-muted">Tautan aktif</p>
-                            <p className="mt-2 text-3xl font-bold tracking-tight text-ink tabular-nums">
+                            <p className="mt-2 text-3xl font-bold tracking-tight text-emerald-400 tabular-nums">
                                 {stats.active_links}
                             </p>
                         </div>
@@ -334,7 +334,7 @@ export default function Index({ links, stats }: PageProps) {
                                         className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
                                     />
                                     {errors.target_url && (
-                                        <p className="text-xs font-medium text-red-600">{errors.target_url}</p>
+                                        <p className="text-xs font-medium text-red-400">{errors.target_url}</p>
                                     )}
                                 </div>
 
@@ -350,7 +350,7 @@ export default function Index({ links, stats }: PageProps) {
                                         placeholder="mis. promo-desember"
                                         className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
                                     />
-                                    {errors.slug && <p className="text-xs font-medium text-red-600">{errors.slug}</p>}
+                                    {errors.slug && <p className="text-xs font-medium text-red-400">{errors.slug}</p>}
                                 </div>
 
                                 <div className="flex flex-col gap-1.5">
@@ -365,7 +365,7 @@ export default function Index({ links, stats }: PageProps) {
                                         placeholder="mis. Portofolio GitHub"
                                         className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
                                     />
-                                    {errors.title && <p className="text-xs font-medium text-red-600">{errors.title}</p>}
+                                    {errors.title && <p className="text-xs font-medium text-red-400">{errors.title}</p>}
                                 </div>
 
                                 <div className="flex flex-col gap-1.5">
@@ -380,7 +380,7 @@ export default function Index({ links, stats }: PageProps) {
                                         className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink transition focus:border-brand focus:bg-surface focus:outline-none"
                                     />
                                     {errors.expires_at && (
-                                        <p className="text-xs font-medium text-red-600">{errors.expires_at}</p>
+                                        <p className="text-xs font-medium text-red-400">{errors.expires_at}</p>
                                     )}
                                 </div>
 
@@ -402,7 +402,7 @@ export default function Index({ links, stats }: PageProps) {
                                         className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none disabled:opacity-50"
                                     />
                                     {errors.password && (
-                                        <p className="text-xs font-medium text-red-600">{errors.password}</p>
+                                        <p className="text-xs font-medium text-red-400">{errors.password}</p>
                                     )}
                                 </div>
 
@@ -555,7 +555,7 @@ export default function Index({ links, stats }: PageProps) {
                                                         )}
 
                                                         {link.is_expired ? (
-                                                            <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700">
+                                                            <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-medium text-red-400">
                                                                 Kedaluwarsa
                                                             </span>
                                                         ) : !link.is_active ? (
@@ -563,13 +563,13 @@ export default function Index({ links, stats }: PageProps) {
                                                                 Nonaktif
                                                             </span>
                                                         ) : (
-                                                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                                                            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
                                                                 Aktif
                                                             </span>
                                                         )}
 
                                                         {link.has_password && (
-                                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
                                                                 <LockSmallIcon />
                                                                 <span>Sandi</span>
                                                             </span>
@@ -626,7 +626,7 @@ export default function Index({ links, stats }: PageProps) {
                                                                 onClick={() => handleCopy(link)}
                                                                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                                                                     copied
-                                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                                        ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
                                                                         : 'border-line bg-surface text-ink hover:bg-surface-muted'
                                                                 }`}
                                                             >
@@ -654,7 +654,7 @@ export default function Index({ links, stats }: PageProps) {
                                                                 type="button"
                                                                 onClick={() => setConfirmDeleteId(link.id)}
                                                                 aria-label={`Hapus /${link.slug}`}
-                                                                className="cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-red-50 hover:text-red-700"
+                                                                className="cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-red-500/15 hover:text-red-400"
                                                             >
                                                                 <TrashIcon />
                                                             </button>

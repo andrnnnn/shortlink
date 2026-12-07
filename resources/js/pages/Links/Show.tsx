@@ -82,7 +82,7 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                             onClick={copyShortUrl}
                             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                                 copied
-                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                    ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
                                     : 'border-line bg-surface text-ink hover:bg-surface-muted'
                             }`}
                         >
@@ -101,7 +101,7 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                                         {link.title?.trim() || `/${link.slug}`}
                                     </h1>
                                     {link.is_expired ? (
-                                        <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">
+                                        <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-400">
                                             Kedaluwarsa
                                         </span>
                                     ) : !link.is_active ? (
@@ -109,7 +109,7 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                                             Nonaktif
                                         </span>
                                     ) : (
-                                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-400">
                                             Aktif
                                         </span>
                                     )}
