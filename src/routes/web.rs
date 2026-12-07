@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, redirects, welcome};
+use crate::http::handlers::{auth, links, redirects};
 
 pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -15,10 +15,13 @@ pub fn routes(route: &mut Router) {
     });
 
     route.middleware(Authenticate).group(|route| {
+        route.get("/", links::index);
+        route.post("/links", links::store);
+        route.get("/links/{link}", links::show);
+        route.put("/links/{link}", links::update);
+        route.delete("/links/{link}", links::destroy);
         route.post("/logout", auth::logout);
     });
-
-    route.get("/", welcome::show);
 
     route
         .get("/{slug}", redirects::show)
