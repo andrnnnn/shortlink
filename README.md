@@ -1,21 +1,21 @@
 # Shortlink
 
-Pemendek tautan dan analitik klik berbasis **Laravel for Rust**, **Inertia.js v3 (React + TypeScript + Tailwind CSS v4)**, dan **SQLite**.
+Pemendek tautan dan analitik klik yang dibangun dengan Laravel for Rust, Inertia.js v3 (React, TypeScript, Tailwind CSS v4), dan SQLite.
 
-## Fitur Utama
+## Fitur utama
 
-- **Tautan Pendek & Custom Slug** — buat slug kustom atau kode acak 6 karakter otomatis dengan validasi unik dan daftar slug terproteksi.
-- **Analitik Klik via Queued Job** — redirect `GET /{slug}` langsung berjalan tanpa menunggu penulisan log; pencatatan klik, parsing `User-Agent`, dan increment `clicks_count` dijalankan secara asinkron oleh `RecordLinkClick`.
-- **Statistik & Kode QR** — grafik klik harian, rincian asal kunjungan (referrer), perangkat (`desktop`, `mobile`, `tablet`, `bot`), browser, sistem operasi, serta Kode QR siap pindai.
-- **Kontrol Akses Tautan** — dukungan tanggal kedaluwarsa (`expires_at`), saklar aktif/nonaktif, serta proteksi kata sandi dengan verifikasi Bcrypt (`inertia::location` untuk redirect eksternal).
-- **Rate Limiting & Isolasi User** — pembatasan percobaan (`Throttle`) pada login, redirect, dan buka kunci sandi, serta `LinkPolicy` yang memastikan tiap pengguna hanya bisa mengakses tautannya sendiri (`404` untuk akses lintas pengguna).
+- Tautan pendek dengan slug kustom atau kode acak 6 karakter otomatis, lengkap dengan validasi unik dan daftar slug terproteksi.
+- Pencatatan klik asinkron lewat queued job `RecordLinkClick`. Redirect `GET /{slug}` langsung berjalan tanpa menunggu penulisan log, sementara parsing `User-Agent` dan penambahan `clicks_count` diproses di latar belakang.
+- Halaman statistik berisi grafik klik harian, asal kunjungan (referrer), perangkat (`desktop`, `mobile`, `tablet`, `bot`), browser, sistem operasi, dan kode QR siap pindai.
+- Pengaturan akses tautan berupa tanggal kedaluwarsa (`expires_at`), saklar aktif/nonaktif, dan proteksi kata sandi dengan verifikasi Bcrypt (`inertia::location` untuk redirect eksternal).
+- Pembatasan percobaan (`Throttle`) pada login, redirect, dan buka kunci sandi, ditambah `LinkPolicy` agar setiap pengguna hanya bisa mengakses tautannya sendiri (akses lintas pengguna mengembalikan `404`).
 
-## Stack Teknologi
+## Stack teknologi
 
-- **Backend:** Rust (`laravel-rust` 0.2), SQLx (SQLite + WAL mode), Queued Jobs, Policies, Rate Limiting
-- **Frontend:** Inertia.js v3, React 19, TypeScript, Tailwind CSS v4, Vite Plus
+- Backend: Rust (`laravel-rust` 0.2), SQLx (SQLite dengan WAL mode), queued jobs, policies, rate limiting
+- Frontend: Inertia.js v3, React 19, TypeScript, Tailwind CSS v4, Vite Plus
 
-## Menjalankan Secara Lokal
+## Menjalankan secara lokal
 
 1. Salin environment dan siapkan key aplikasi:
    ```sh
@@ -32,13 +32,13 @@ Pemendek tautan dan analitik klik berbasis **Laravel for Rust**, **Inertia.js v3
    laravel migrate
    npm install
    ```
-4. Jalankan mode development (server Rust + queue worker + Vite):
+4. Jalankan mode development (server Rust, queue worker, dan Vite):
    ```sh
    laravel dev
    ```
    Buka `http://localhost:8000` di browser.
 
-## Menjalankan Pengujian
+## Menjalankan pengujian
 
 ```sh
 cargo test -j 1

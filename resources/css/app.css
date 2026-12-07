@@ -8,19 +8,20 @@
 
 @theme {
     --font-sans:
-        'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+        'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
 
     --color-canvas: #09090b;
     --color-surface: #111114;
     --color-surface-muted: #1a1a1f;
     --color-ink: #fafafa;
     --color-ink-muted: #a1a1aa;
-    --color-ink-subtle: #71717a;
+    --color-ink-subtle: #8e8e98;
     --color-line: #27272a;
-    --color-brand: #8b5cf6;
-    --color-brand-hover: #7c3aed;
-    --color-brand-soft: #8b5cf61a;
+    --color-brand: #7c3aed;
+    --color-brand-hover: #6d28d9;
+    --color-brand-ink: #a78bfa;
+    --color-brand-soft: #8b5cf624;
 }
 
 @layer base {
@@ -37,5 +38,16 @@
     * {
         scrollbar-width: thin;
         scrollbar-color: var(--color-line) transparent;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 }

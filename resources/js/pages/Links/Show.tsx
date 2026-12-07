@@ -57,21 +57,28 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
     const maxDaily = Math.max(1, ...daily.map((point) => point.clicks));
 
     function copyShortUrl() {
-        void navigator.clipboard.writeText(link.short_url);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1800);
+        if (!navigator.clipboard) {
+            return;
+        }
+        void navigator.clipboard
+            .writeText(link.short_url)
+            .then(() => {
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1800);
+            })
+            .catch(() => undefined);
     }
 
     return (
         <>
-            <Head title={`Statistik /${link.slug} — Shortlink`} />
+            <Head title={`Statistik /${link.slug} - Shortlink`} />
 
             <div className="min-h-screen bg-canvas text-ink">
                 <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-xs">
                     <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
                         <Link
                             href="/"
-                            className="inline-flex items-center gap-2 text-xs font-medium text-ink-muted transition hover:text-ink sm:text-sm"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-xs font-medium text-ink-muted transition hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9 sm:text-sm"
                         >
                             <BackIcon />
                             <span>Semua tautan</span>
@@ -80,7 +87,7 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                         <button
                             type="button"
                             onClick={copyShortUrl}
-                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                            className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9 ${
                                 copied
                                     ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
                                     : 'border-line bg-surface text-ink hover:bg-surface-muted'
@@ -119,7 +126,7 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                                     href={link.short_url}
                                     target="_blank"
                                     rel="noreferrer noopener"
-                                    className="mt-1 inline-block font-mono text-sm font-semibold text-brand hover:underline"
+                                    className="mt-1 inline-block font-mono text-sm font-semibold text-brand-ink hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
                                 >
                                     {link.short_url}
                                 </a>
@@ -128,8 +135,8 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                             </div>
 
                             <div className="shrink-0 rounded-xl border border-line bg-canvas px-4 py-3 text-left sm:text-right">
-                                <p className="text-[11px] font-medium text-ink-muted">Total klik</p>
-                                <p className="text-3xl font-bold tracking-tight text-brand tabular-nums">
+                                <p className="text-xs font-medium text-ink-muted">Total klik</p>
+                                <p className="text-3xl font-bold tracking-tight text-brand-ink tabular-nums">
                                     {link.clicks_count}
                                 </p>
                             </div>
@@ -149,12 +156,20 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                                     </p>
                                 </div>
                             ) : (
-                                <div className="mt-6 flex h-52 items-end gap-2 overflow-x-auto pb-1">
+                                <div
+                                    role="list"
+                                    aria-label="Grafik klik harian"
+                                    className="mt-6 flex h-52 items-end gap-2 overflow-x-auto pb-1"
+                                >
                                     {daily.map((point) => {
                                         const pct = Math.max(8, Math.round((point.clicks / maxDaily) * 100));
+                                        const dayLabel = formatDay(point.date);
                                         return (
                                             <div
                                                 key={point.date}
+                                                role="listitem"
+                                                aria-label={`${dayLabel}: ${point.clicks} klik`}
+                                                title={`${dayLabel}: ${point.clicks} klik`}
                                                 className="flex min-w-12 flex-1 flex-col items-center gap-1.5"
                                             >
                                                 <span className="text-xs font-medium text-ink tabular-nums">
@@ -163,12 +178,10 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                                                 <div className="flex h-36 w-full items-end justify-center">
                                                     <div
                                                         style={{ height: `${pct}%` }}
-                                                        className="w-full max-w-10 rounded-t-md bg-brand/85 transition-all hover:bg-brand"
+                                                        className="w-full max-w-10 rounded-t-md bg-brand-ink/85 transition-all hover:bg-brand-ink"
                                                     />
                                                 </div>
-                                                <span className="text-[11px] text-ink-subtle">
-                                                    {formatDay(point.date)}
-                                                </span>
+                                                <span className="text-xs text-ink-subtle">{dayLabel}</span>
                                             </div>
                                         );
                                     })}
@@ -196,7 +209,7 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                                 href={qrUrl}
                                 target="_blank"
                                 rel="noreferrer noopener"
-                                className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-muted"
+                                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-line bg-canvas px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9"
                             >
                                 Buka gambar QR
                             </a>

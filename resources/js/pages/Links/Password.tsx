@@ -8,7 +8,7 @@ interface Props {
 export default function Password({ slug, title }: Props) {
     return (
         <>
-            <Head title="Tautan Dilindungi — Shortlink" />
+            <Head title="Tautan dilindungi - Shortlink" />
 
             <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12 text-ink">
                 <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-xs sm:p-7">
@@ -41,7 +41,7 @@ export default function Password({ slug, title }: Props) {
                                         placeholder="Masukkan kata sandi"
                                         aria-invalid={Boolean(errors.password)}
                                         aria-describedby={errors.password ? 'password-error' : undefined}
-                                        className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
+                                        className="min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none sm:min-h-10"
                                     />
                                     {errors.password && (
                                         <p id="password-error" className="text-xs font-medium text-red-400">
@@ -53,7 +53,7 @@ export default function Password({ slug, title }: Props) {
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="w-full cursor-pointer rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
+                                    className="min-h-11 w-full cursor-pointer rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink disabled:opacity-60"
                                 >
                                     {processing ? 'Memeriksa...' : 'Buka tautan'}
                                 </button>

@@ -8,7 +8,7 @@ interface Props {
 export default function Unavailable({ slug, expired }: Props) {
     return (
         <>
-            <Head title={expired ? 'Tautan Kedaluwarsa — Shortlink' : 'Tautan Tidak Aktif — Shortlink'} />
+            <Head title={expired ? 'Tautan kedaluwarsa - Shortlink' : 'Tautan tidak aktif - Shortlink'} />
 
             <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12 text-ink">
                 <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-7 text-center shadow-xs">
@@ -29,7 +29,7 @@ export default function Unavailable({ slug, expired }: Props) {
                     <div className="mt-6">
                         <Link
                             href="/"
-                            className="inline-flex items-center rounded-lg border border-line bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:bg-surface-muted"
+                            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9"
                         >
                             Kembali ke beranda
                         </Link>

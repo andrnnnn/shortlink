@@ -3,7 +3,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 export default function Register() {
     return (
         <>
-            <Head title="Daftar — Shortlink" />
+            <Head title="Daftar - Shortlink" />
 
             <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12 text-ink">
                 <div className="w-full max-w-sm">
@@ -31,7 +31,7 @@ export default function Register() {
                                             placeholder="Andrian"
                                             aria-invalid={Boolean(errors.name)}
                                             aria-describedby={errors.name ? 'name-error' : undefined}
-                                            className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
+                                            className="min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none sm:min-h-10"
                                         />
                                         {errors.name && (
                                             <p id="name-error" className="text-xs font-medium text-red-400">
@@ -53,7 +53,7 @@ export default function Register() {
                                             placeholder="nama@contoh.com"
                                             aria-invalid={Boolean(errors.email)}
                                             aria-describedby={errors.email ? 'email-error' : undefined}
-                                            className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
+                                            className="min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none sm:min-h-10"
                                         />
                                         {errors.email && (
                                             <p id="email-error" className="text-xs font-medium text-red-400">
@@ -75,7 +75,7 @@ export default function Register() {
                                             placeholder="Minimal 8 karakter"
                                             aria-invalid={Boolean(errors.password)}
                                             aria-describedby={errors.password ? 'password-error' : undefined}
-                                            className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
+                                            className="min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none sm:min-h-10"
                                         />
                                         {errors.password && (
                                             <p id="password-error" className="text-xs font-medium text-red-400">
@@ -95,14 +95,14 @@ export default function Register() {
                                             autoComplete="new-password"
                                             required
                                             placeholder="Ketik ulang kata sandi"
-                                            className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
+                                            className="min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none sm:min-h-10"
                                         />
                                     </div>
 
                                     <button
                                         type="submit"
                                         disabled={processing}
-                                        className="mt-1 w-full cursor-pointer rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="mt-1 min-h-11 w-full cursor-pointer rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {processing ? 'Membuat akun...' : 'Daftar'}
                                     </button>
@@ -115,7 +115,7 @@ export default function Register() {
                         Sudah punya akun?{' '}
                         <Link
                             href="/login"
-                            className="font-medium text-brand underline decoration-brand/35 underline-offset-4 transition hover:text-brand-hover hover:decoration-brand"
+                            className="font-medium text-brand-ink underline decoration-brand-ink/40 underline-offset-4 transition hover:text-ink hover:decoration-ink focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
                         >
                             Masuk
                         </Link>

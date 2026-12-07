@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 interface AuthUser {
     id: number;
@@ -105,8 +105,22 @@ export default function Index({ links, stats }: PageProps) {
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
     const [deletingId, setDeletingId] = useState<number | null>(null);
     const [visibleToast, setVisibleToast] = useState<string | null>(toastMessage);
+    const formSectionRef = useRef<HTMLElement>(null);
+    const targetInputRef = useRef<HTMLInputElement>(null);
 
     const { data, setData, post, put, processing, errors, clearErrors, transform } = useForm<LinkFormData>(EMPTY_FORM);
+
+    useEffect(() => {
+        if (!formOpen) {
+            return;
+        }
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        formSectionRef.current?.scrollIntoView({
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            block: 'nearest',
+        });
+        targetInputRef.current?.focus({ preventScroll: true });
+    }, [formOpen, editingLink?.id]);
 
     useEffect(() => {
         if (!toastMessage) {
@@ -192,11 +206,18 @@ export default function Index({ links, stats }: PageProps) {
     }
 
     function handleCopy(link: LinkItem) {
-        void navigator.clipboard.writeText(link.short_url);
-        setCopiedId(link.id);
-        window.setTimeout(() => {
-            setCopiedId((current) => (current === link.id ? null : current));
-        }, 1800);
+        if (!navigator.clipboard) {
+            return;
+        }
+        void navigator.clipboard
+            .writeText(link.short_url)
+            .then(() => {
+                setCopiedId(link.id);
+                window.setTimeout(() => {
+                    setCopiedId((current) => (current === link.id ? null : current));
+                }, 1800);
+            })
+            .catch(() => undefined);
     }
 
     function handleDelete(linkId: number) {
@@ -215,7 +236,7 @@ export default function Index({ links, stats }: PageProps) {
 
     return (
         <>
-            <Head title="Dashboard — Shortlink" />
+            <Head title="Dashboard - Shortlink" />
 
             <div className="min-h-screen bg-canvas text-ink">
                 <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-xs">
@@ -242,7 +263,7 @@ export default function Index({ links, stats }: PageProps) {
                             <button
                                 type="button"
                                 onClick={openCreateForm}
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-canvas shadow-2xs transition hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:text-sm"
+                                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-canvas shadow-2xs transition hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9 sm:text-sm"
                             >
                                 <PlusIcon />
                                 <span>Buat tautan</span>
@@ -252,7 +273,7 @@ export default function Index({ links, stats }: PageProps) {
                                 href="/logout"
                                 method="post"
                                 as="button"
-                                className="cursor-pointer rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-muted transition hover:bg-surface-muted hover:text-ink"
+                                className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-muted transition hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9"
                             >
                                 Keluar
                             </Link>
@@ -287,7 +308,7 @@ export default function Index({ links, stats }: PageProps) {
                         </div>
                         <div className="rounded-2xl border border-line bg-surface p-5 shadow-2xs">
                             <p className="text-xs font-medium text-ink-muted">Total klik</p>
-                            <p className="mt-2 text-3xl font-bold tracking-tight text-brand tabular-nums">
+                            <p className="mt-2 text-3xl font-bold tracking-tight text-brand-ink tabular-nums">
                                 {stats.total_clicks}
                             </p>
                         </div>
@@ -295,8 +316,9 @@ export default function Index({ links, stats }: PageProps) {
 
                     {formOpen && (
                         <section
+                            ref={formSectionRef}
                             aria-label={editingLink ? 'Ubah tautan' : 'Buat tautan baru'}
-                            className="rounded-2xl border border-brand/25 bg-surface p-5 shadow-sm sm:p-6"
+                            className="scroll-mt-20 rounded-2xl border border-brand/30 bg-surface p-5 shadow-sm sm:p-6"
                         >
                             <div className="mb-5 flex items-center justify-between gap-4 border-b border-line pb-3.5">
                                 <div>
@@ -313,7 +335,7 @@ export default function Index({ links, stats }: PageProps) {
                                     type="button"
                                     onClick={closeForm}
                                     aria-label="Tutup form"
-                                    className="cursor-pointer rounded-lg p-1.5 text-ink-muted transition hover:bg-surface-muted hover:text-ink"
+                                    className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9 sm:min-w-9"
                                 >
                                     <CloseIcon />
                                 </button>
@@ -325,16 +347,21 @@ export default function Index({ links, stats }: PageProps) {
                                         URL tujuan
                                     </label>
                                     <input
+                                        ref={targetInputRef}
                                         id="target_url"
                                         type="url"
                                         required
                                         value={data.target_url}
                                         onChange={(event) => setData('target_url', event.target.value)}
                                         placeholder="https://contoh.com/halaman-panjang"
-                                        className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
+                                        aria-invalid={Boolean(errors.target_url)}
+                                        aria-describedby={errors.target_url ? 'target-url-error' : undefined}
+                                        className="min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none sm:min-h-10"
                                     />
                                     {errors.target_url && (
-                                        <p className="text-xs font-medium text-red-400">{errors.target_url}</p>
+                                        <p id="target-url-error" className="text-xs font-medium text-red-400">
+                                            {errors.target_url}
+                                        </p>
                                     )}
                                 </div>
 
@@ -348,9 +375,15 @@ export default function Index({ links, stats }: PageProps) {
                                         value={data.slug}
                                         onChange={(event) => setData('slug', event.target.value)}
                                         placeholder="mis. promo-desember"
-                                        className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
+                                        aria-invalid={Boolean(errors.slug)}
+                                        aria-describedby={errors.slug ? 'slug-error' : undefined}
+                                        className="min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none sm:min-h-10"
                                     />
-                                    {errors.slug && <p className="text-xs font-medium text-red-400">{errors.slug}</p>}
+                                    {errors.slug && (
+                                        <p id="slug-error" className="text-xs font-medium text-red-400">
+                                            {errors.slug}
+                                        </p>
+                                    )}
                                 </div>
 
                                 <div className="flex flex-col gap-1.5">
@@ -363,9 +396,15 @@ export default function Index({ links, stats }: PageProps) {
                                         value={data.title}
                                         onChange={(event) => setData('title', event.target.value)}
                                         placeholder="mis. Portofolio GitHub"
-                                        className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none"
+                                        aria-invalid={Boolean(errors.title)}
+                                        aria-describedby={errors.title ? 'title-error' : undefined}
+                                        className="min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none sm:min-h-10"
                                     />
-                                    {errors.title && <p className="text-xs font-medium text-red-400">{errors.title}</p>}
+                                    {errors.title && (
+                                        <p id="title-error" className="text-xs font-medium text-red-400">
+                                            {errors.title}
+                                        </p>
+                                    )}
                                 </div>
 
                                 <div className="flex flex-col gap-1.5">
@@ -377,10 +416,14 @@ export default function Index({ links, stats }: PageProps) {
                                         type="datetime-local"
                                         value={data.expires_at}
                                         onChange={(event) => setData('expires_at', event.target.value)}
-                                        className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink transition focus:border-brand focus:bg-surface focus:outline-none"
+                                        aria-invalid={Boolean(errors.expires_at)}
+                                        aria-describedby={errors.expires_at ? 'expires-at-error' : undefined}
+                                        className="min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none sm:min-h-10"
                                     />
                                     {errors.expires_at && (
-                                        <p className="text-xs font-medium text-red-400">{errors.expires_at}</p>
+                                        <p id="expires-at-error" className="text-xs font-medium text-red-400">
+                                            {errors.expires_at}
+                                        </p>
                                     )}
                                 </div>
 
@@ -399,10 +442,14 @@ export default function Index({ links, stats }: PageProps) {
                                                 ? 'Kosongkan untuk pertahankan sandi lama'
                                                 : 'Kosongkan jika publik'
                                         }
-                                        className="w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:outline-none disabled:opacity-50"
+                                        aria-invalid={Boolean(errors.password)}
+                                        aria-describedby={errors.password ? 'link-password-error' : undefined}
+                                        className="min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/40 focus:outline-none disabled:opacity-50 sm:min-h-10"
                                     />
                                     {errors.password && (
-                                        <p className="text-xs font-medium text-red-400">{errors.password}</p>
+                                        <p id="link-password-error" className="text-xs font-medium text-red-400">
+                                            {errors.password}
+                                        </p>
                                     )}
                                 </div>
 
@@ -441,14 +488,14 @@ export default function Index({ links, stats }: PageProps) {
                                     <button
                                         type="button"
                                         onClick={closeForm}
-                                        className="cursor-pointer rounded-lg border border-line bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:bg-surface-muted"
+                                        className="min-h-11 cursor-pointer rounded-lg border border-line bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9"
                                     >
                                         Batal
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={processing}
-                                        className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-xs font-medium text-white transition hover:bg-brand-hover disabled:opacity-60 sm:text-sm"
+                                        className="min-h-11 cursor-pointer rounded-lg bg-brand px-4 py-2 text-xs font-medium text-white transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink disabled:opacity-60 sm:min-h-9 sm:text-sm"
                                     >
                                         {processing
                                             ? 'Menyimpan...'
@@ -476,11 +523,11 @@ export default function Index({ links, stats }: PageProps) {
                                     onChange={(event) => setSearch(event.target.value)}
                                     placeholder="Cari slug, label, atau URL..."
                                     aria-label="Cari tautan"
-                                    className="w-full rounded-lg border border-line bg-surface py-2 pr-3 pl-9 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:outline-none"
+                                    className="min-h-11 w-full rounded-lg border border-line bg-surface py-2 pr-3 pl-9 text-sm text-ink placeholder:text-ink-subtle transition focus:border-brand focus:ring-2 focus:ring-brand/40 focus:outline-none sm:min-h-10"
                                 />
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-1.5">
+                            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status">
                                 {(
                                     [
                                         ['all', 'Semua'],
@@ -492,10 +539,11 @@ export default function Index({ links, stats }: PageProps) {
                                     <button
                                         key={value}
                                         type="button"
+                                        aria-pressed={statusFilter === value}
                                         onClick={() => setStatusFilter(value)}
-                                        className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                                        className={`min-h-11 cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9 ${
                                             statusFilter === value
-                                                ? 'border-brand/30 bg-brand-soft text-brand'
+                                                ? 'border-brand/40 bg-brand-soft text-brand-ink'
                                                 : 'border-line bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink'
                                         }`}
                                     >
@@ -519,7 +567,7 @@ export default function Index({ links, stats }: PageProps) {
                                     <button
                                         type="button"
                                         onClick={openCreateForm}
-                                        className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-xs font-medium text-white transition hover:bg-brand-hover"
+                                        className="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-xs font-medium text-white transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9"
                                     >
                                         <PlusIcon />
                                         <span>Buat tautan pertama</span>
@@ -543,7 +591,7 @@ export default function Index({ links, stats }: PageProps) {
                                                             href={link.short_url}
                                                             target="_blank"
                                                             rel="noreferrer noopener"
-                                                            className="truncate font-mono text-sm font-semibold text-brand hover:underline"
+                                                            className="truncate font-mono text-sm font-semibold text-brand-ink hover:underline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
                                                         >
                                                             /{link.slug}
                                                         </a>
@@ -555,21 +603,21 @@ export default function Index({ links, stats }: PageProps) {
                                                         )}
 
                                                         {link.is_expired ? (
-                                                            <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-medium text-red-400">
+                                                            <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-400">
                                                                 Kedaluwarsa
                                                             </span>
                                                         ) : !link.is_active ? (
-                                                            <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+                                                            <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                                                                 Nonaktif
                                                             </span>
                                                         ) : (
-                                                            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+                                                            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-400">
                                                                 Aktif
                                                             </span>
                                                         )}
 
                                                         {link.has_password && (
-                                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-300">
                                                                 <LockSmallIcon />
                                                                 <span>Sandi</span>
                                                             </span>
@@ -580,7 +628,7 @@ export default function Index({ links, stats }: PageProps) {
                                                         {link.target_url}
                                                     </p>
 
-                                                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-subtle">
+                                                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-subtle">
                                                         <span>Dibuat {formatDate(link.created_at)}</span>
                                                         {link.expires_at && (
                                                             <span>Kedaluwarsa {formatDate(link.expires_at)}</span>
@@ -602,29 +650,29 @@ export default function Index({ links, stats }: PageProps) {
                                                     </div>
 
                                                     {confirming ? (
-                                                        <div className="flex items-center gap-1.5">
+                                                        <div className="flex items-center gap-2">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleDelete(link.id)}
                                                                 disabled={deletingId === link.id}
-                                                                className="cursor-pointer rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-red-700 disabled:opacity-60"
+                                                                className="min-h-11 cursor-pointer rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 disabled:opacity-60 sm:min-h-9"
                                                             >
                                                                 {deletingId === link.id ? 'Menghapus...' : 'Ya, hapus'}
                                                             </button>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setConfirmDeleteId(null)}
-                                                                className="cursor-pointer rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-surface-muted"
+                                                                className="min-h-11 cursor-pointer rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9"
                                                             >
                                                                 Batal
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <div className="flex flex-wrap items-center gap-1.5">
+                                                        <div className="flex flex-wrap items-center gap-2">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleCopy(link)}
-                                                                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                                                                className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9 sm:px-2.5 ${
                                                                     copied
                                                                         ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
                                                                         : 'border-line bg-surface text-ink hover:bg-surface-muted'
@@ -636,7 +684,7 @@ export default function Index({ links, stats }: PageProps) {
 
                                                             <Link
                                                                 href={`/links/${link.id}`}
-                                                                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition hover:bg-surface-muted"
+                                                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9 sm:px-2.5"
                                                             >
                                                                 <ChartIcon />
                                                                 <span>Statistik</span>
@@ -645,7 +693,7 @@ export default function Index({ links, stats }: PageProps) {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openEditForm(link)}
-                                                                className="cursor-pointer rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-surface-muted hover:text-ink"
+                                                                className="min-h-11 cursor-pointer rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9 sm:px-2.5"
                                                             >
                                                                 Ubah
                                                             </button>
@@ -654,7 +702,7 @@ export default function Index({ links, stats }: PageProps) {
                                                                 type="button"
                                                                 onClick={() => setConfirmDeleteId(link.id)}
                                                                 aria-label={`Hapus /${link.slug}`}
-                                                                className="cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium text-ink-muted transition hover:bg-red-500/15 hover:text-red-400"
+                                                                className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition hover:bg-red-500/15 hover:text-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 sm:min-h-9 sm:min-w-9"
                                                             >
                                                                 <TrashIcon />
                                                             </button>
