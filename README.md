@@ -1,34 +1,45 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Shortlink
 
-## About Laravel
+Pemendek tautan dan analitik klik berbasis **Laravel for Rust**, **Inertia.js v3 (React + TypeScript + Tailwind CSS v4)**, dan **SQLite**.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+- **Tautan Pendek & Custom Slug** — buat slug kustom atau kode acak 6 karakter otomatis dengan validasi unik dan daftar slug terproteksi.
+- **Analitik Klik via Queued Job** — redirect `GET /{slug}` langsung berjalan tanpa menunggu penulisan log; pencatatan klik, parsing `User-Agent`, dan increment `clicks_count` dijalankan secara asinkron oleh `RecordLinkClick`.
+- **Statistik & Kode QR** — grafik klik harian, rincian asal kunjungan (referrer), perangkat (`desktop`, `mobile`, `tablet`, `bot`), browser, sistem operasi, serta Kode QR siap pindai.
+- **Kontrol Akses Tautan** — dukungan tanggal kedaluwarsa (`expires_at`), saklar aktif/nonaktif, serta proteksi kata sandi dengan verifikasi Bcrypt (`inertia::location` untuk redirect eksternal).
+- **Rate Limiting & Isolasi User** — pembatasan percobaan (`Throttle`) pada login, redirect, dan buka kunci sandi, serta `LinkPolicy` yang memastikan tiap pengguna hanya bisa mengakses tautannya sendiri (`404` untuk akses lintas pengguna).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Stack Teknologi
 
-## Learning Laravel
+- **Backend:** Rust (`laravel-rust` 0.2), SQLx (SQLite + WAL mode), Queued Jobs, Policies, Rate Limiting
+- **Frontend:** Inertia.js v3, React 19, TypeScript, Tailwind CSS v4, Vite Plus
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+## Menjalankan Secara Lokal
 
-## Code of Conduct
+1. Salin environment dan siapkan key aplikasi:
+   ```sh
+   cp .env.example .env
+   laravel key:generate
+   ```
+2. Pastikan `.env` memakai SQLite:
+   ```ini
+   DB_CONNECTION=sqlite
+   DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc&journal_mode=wal&synchronous=normal
+   ```
+3. Jalankan migrasi dan install dependensi frontend:
+   ```sh
+   laravel migrate
+   npm install
+   ```
+4. Jalankan mode development (server Rust + queue worker + Vite):
+   ```sh
+   laravel dev
+   ```
+   Buka `http://localhost:8000` di browser.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Menjalankan Pengujian
 
-## Security Vulnerabilities
-
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
-
-## License
-
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```sh
+cargo test -j 1
+```
