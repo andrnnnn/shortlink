@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePoll } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { createQrSvg, generateQrMatrix, qrMatrixToSvgPath } from '../../lib/qr';
@@ -51,6 +51,10 @@ function formatDay(ymd: string): string {
 
 export default function Show({ link, daily, referrers, devices, browsers, operating_systems }: Props) {
     const [copied, setCopied] = useState(false);
+
+    usePoll(4000, {
+        only: ['link', 'daily', 'referrers', 'devices', 'browsers', 'operating_systems'],
+    });
     const [qrDownloadUrl, setQrDownloadUrl] = useState<string | null>(null);
 
     const qrData = useMemo(() => {
