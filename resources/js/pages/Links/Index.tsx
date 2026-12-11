@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage, usePoll } from '@inertiajs/react';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 interface AuthUser {
@@ -109,6 +109,17 @@ export default function Index({ links, stats }: PageProps) {
     const targetInputRef = useRef<HTMLInputElement>(null);
 
     const { data, setData, post, put, processing, errors, clearErrors, transform } = useForm<LinkFormData>(EMPTY_FORM);
+    const { start: startPolling, stop: stopPolling } = usePoll(4000, {
+        only: ['links', 'stats'],
+    });
+
+    useEffect(() => {
+        if (formOpen || confirmDeleteId !== null) {
+            stopPolling();
+            return;
+        }
+        startPolling();
+    }, [formOpen, confirmDeleteId, startPolling, stopPolling]);
 
     useEffect(() => {
         if (!formOpen) {
@@ -129,7 +140,7 @@ export default function Index({ links, stats }: PageProps) {
         setVisibleToast(toastMessage);
         const timer = window.setTimeout(() => setVisibleToast(null), 3200);
         return () => window.clearTimeout(timer);
-    }, [toastMessage, links]);
+    }, [toastMessage]);
 
     const filteredLinks = useMemo(() => {
         const query = search.trim().toLowerCase();
