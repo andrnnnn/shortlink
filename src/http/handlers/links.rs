@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, HashMap};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use laravel::db;
 use laravel::hash::{self, Password, PasswordHash};
@@ -7,7 +8,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::str;
 use laravel::time::Timestamp;
-use laravel::validation::invalid;
+use laravel::validation::{Field, RuleError, ValidationRule, invalid};
 use serde::Serialize;
 
 use crate::models::{Link, LinkClick, LinkPolicy, User};
@@ -71,10 +72,27 @@ pub struct DailyPoint {
     pub clicks: u64,
 }
 
+pub struct SafeTargetUrl;
+
+impl ValidationRule for SafeTargetUrl {
+    async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
+        let Some(raw) = field.value.and_then(|value| value.as_str()) else {
+            return Ok(());
+        };
+
+        let app_url = laravel::config().app.url.clone();
+        if let Err(message) = validate_safe_target_url(raw, Some(&app_url)) {
+            return Err(field.reject(message));
+        }
+
+        Ok(())
+    }
+}
+
 #[laravel::input]
 #[validate(authenticated)]
 pub struct StoreLinkInput {
-    #[validate(required, url)]
+    #[validate(bail, required, url, SafeTargetUrl)]
     pub target_url: String,
     #[validate(max_length(64))]
     pub slug: Option<String>,
@@ -87,7 +105,7 @@ pub struct StoreLinkInput {
 #[laravel::input]
 #[validate(authenticated)]
 pub struct UpdateLinkInput {
-    #[validate(required, url)]
+    #[validate(bail, required, url, SafeTargetUrl)]
     pub target_url: String,
     #[validate(required, max_length(64))]
     pub slug: String,
@@ -318,4 +336,128 @@ where
         .collect();
     items.sort_by(|a, b| b.count.cmp(&a.count).then_with(|| a.label.cmp(&b.label)));
     items
+}
+
+pub fn validate_safe_target_url(raw: &str, app_url: Option<&str>) -> Result<(), &'static str> {
+    let trimmed = raw.trim();
+    let host = extract_http_host(trimmed)
+        .ok_or("URL tujuan harus berupa alamat http atau https yang valid.")?;
+
+    if is_disallowed_host(&host) {
+        return Err("URL tujuan tidak boleh mengarah ke jaringan lokal atau internal.");
+    }
+
+    if let Some(app_host) = app_url.and_then(|u| extract_http_host(u.trim()))
+        && host == app_host
+    {
+        return Err("URL tujuan tidak boleh mengarah ke domain Shortlink sendiri.");
+    }
+
+    Ok(())
+}
+
+fn extract_http_host(url: &str) -> Option<String> {
+    let rest = if url.len() >= 8 && url[..8].eq_ignore_ascii_case("https://") {
+        &url[8..]
+    } else if url.len() >= 7 && url[..7].eq_ignore_ascii_case("http://") {
+        &url[7..]
+    } else {
+        return None;
+    };
+
+    let authority_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let authority = &rest[..authority_end];
+    if authority.is_empty()
+        || authority.contains('@')
+        || authority.contains('\\')
+        || authority.chars().any(char::is_whitespace)
+    {
+        return None;
+    }
+
+    let host = if let Some(after_open) = authority.strip_prefix('[') {
+        let close_idx = after_open.find(']')?;
+        let ipv6 = &after_open[..close_idx];
+        let trailing = &after_open[close_idx + 1..];
+        if !trailing.is_empty() {
+            let port = trailing.strip_prefix(':')?;
+            if port.is_empty() || !port.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+        }
+        ipv6
+    } else if let Some((host_part, port_part)) = authority.split_once(':') {
+        if port_part.is_empty() || !port_part.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        host_part
+    } else {
+        authority
+    };
+
+    let normalized = host.trim_end_matches('.').to_ascii_lowercase();
+    (!normalized.is_empty()).then_some(normalized)
+}
+
+fn is_disallowed_host(host: &str) -> bool {
+    if host == "localhost"
+        || host.ends_with(".localhost")
+        || host.ends_with(".local")
+        || host.ends_with(".internal")
+        || host.ends_with(".arpa")
+        || host == "metadata"
+        || host == "metadata.google.internal"
+    {
+        return true;
+    }
+
+    if let Ok(ip) = host.parse::<IpAddr>() {
+        return match ip {
+            IpAddr::V4(v4) => is_disallowed_ipv4(v4),
+            IpAddr::V6(v6) => is_disallowed_ipv6(v6),
+        };
+    }
+
+    // Reject obfuscated numeric/octal/hex IPv4 hosts (e.g. 2130706433, 0x7f000001, 0177.0.0.1, 127.1).
+    is_numeric_ip_notation(host)
+}
+
+fn is_disallowed_ipv4(ip: Ipv4Addr) -> bool {
+    let octets = ip.octets();
+    ip.is_loopback()
+        || ip.is_private()
+        || ip.is_link_local()
+        || ip.is_unspecified()
+        || ip.is_broadcast()
+        || ip.is_multicast()
+        || octets[0] == 0
+        || (octets[0] == 100 && (64..=127).contains(&octets[1]))
+}
+
+fn is_disallowed_ipv6(ip: Ipv6Addr) -> bool {
+    if let Some(mapped) = ip.to_ipv4_mapped().or_else(|| ip.to_ipv4()) {
+        return is_disallowed_ipv4(mapped);
+    }
+
+    let seg0 = ip.segments()[0];
+    ip.is_loopback()
+        || ip.is_unspecified()
+        || ip.is_multicast()
+        || (seg0 & 0xfe00) == 0xfc00
+        || (seg0 & 0xffc0) == 0xfe80
+}
+
+fn is_numeric_ip_notation(host: &str) -> bool {
+    let parts: Vec<&str> = host.split('.').collect();
+    if parts.is_empty() || parts.len() > 4 {
+        return false;
+    }
+
+    parts.iter().all(|part| {
+        !part.is_empty()
+            && (part.bytes().all(|b| b.is_ascii_digit())
+                || part
+                    .strip_prefix("0x")
+                    .is_some_and(|hex| !hex.is_empty() && hex.bytes().all(|b| b.is_ascii_hexdigit())))
+    })
 }
