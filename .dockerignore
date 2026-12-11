@@ -1,0 +1,10 @@
+# Jangan kirim folder besar & rahasia ke Docker build context
+target/
+node_modules/
+.git/
+.github/
+.agents/
+storage/
+tests/
+.env
+*.log

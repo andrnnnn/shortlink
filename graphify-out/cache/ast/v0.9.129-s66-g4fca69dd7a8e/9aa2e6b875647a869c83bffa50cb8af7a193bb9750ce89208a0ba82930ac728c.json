@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_database_migrations_0001_01_01_000002_create_jobs_table_rs", "label": "0001_01_01_000002_create_jobs_table.rs", "file_type": "code", "source_file": "database/migrations/0001_01_01_000002_create_jobs_table.rs", "source_location": "L1"}], "edges": [], "raw_calls": []}
