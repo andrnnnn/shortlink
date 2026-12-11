@@ -1,6 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
+use laravel::rate_limit::Limit;
 
 use crate::http::handlers::{auth, links, redirects};
 
@@ -11,7 +12,9 @@ pub fn routes(route: &mut Router) {
             .post("/login", auth::login)
             .middleware(Throttle::per_minute(10).bucket("login"));
         route.get("/register", auth::show_register);
-        route.post("/register", auth::register);
+        route
+            .post("/register", auth::register)
+            .middleware(Throttle::per_minute(5).and(Limit::per_hour(20)).bucket("register"));
     });
 
     route.middleware(Authenticate).group(|route| {
