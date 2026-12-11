@@ -1,5 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+
+import { createQrSvg, generateQrMatrix, qrMatrixToSvgPath } from '../../lib/qr';
 
 interface LinkItem {
     id: number;
@@ -49,10 +51,30 @@ function formatDay(ymd: string): string {
 
 export default function Show({ link, daily, referrers, devices, browsers, operating_systems }: Props) {
     const [copied, setCopied] = useState(false);
+    const [qrDownloadUrl, setQrDownloadUrl] = useState<string | null>(null);
 
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data=${encodeURIComponent(
-        link.short_url,
-    )}`;
+    const qrData = useMemo(() => {
+        try {
+            const matrix = generateQrMatrix(link.short_url);
+            return {
+                size: matrix.size,
+                path: qrMatrixToSvgPath(matrix),
+            };
+        } catch {
+            return null;
+        }
+    }, [link.short_url]);
+
+    useEffect(() => {
+        if (!qrData) {
+            setQrDownloadUrl(null);
+            return;
+        }
+        const svg = createQrSvg(link.short_url);
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        setQrDownloadUrl(url);
+        return () => URL.revokeObjectURL(url);
+    }, [link.short_url, qrData]);
 
     const maxDaily = Math.max(1, ...daily.map((point) => point.clicks));
 
@@ -196,23 +218,35 @@ export default function Show({ link, daily, referrers, devices, browsers, operat
                             </div>
 
                             <div className="rounded-xl border border-line bg-white p-3">
-                                <img
-                                    src={qrUrl}
-                                    alt={`Kode QR untuk ${link.short_url}`}
-                                    width={176}
-                                    height={176}
-                                    className="size-44"
-                                />
+                                {qrData ? (
+                                    <svg
+                                        role="img"
+                                        aria-label={`Kode QR untuk ${link.short_url}`}
+                                        viewBox={`0 0 ${qrData.size + 4} ${qrData.size + 4}`}
+                                        width={176}
+                                        height={176}
+                                        shapeRendering="crispEdges"
+                                        className="size-44"
+                                    >
+                                        <rect width={qrData.size + 4} height={qrData.size + 4} fill="#ffffff" />
+                                        <path transform="translate(2,2)" d={qrData.path} fill="#000000" />
+                                    </svg>
+                                ) : (
+                                    <div className="flex size-44 items-center justify-center text-xs text-ink-muted">
+                                        URL terlalu panjang untuk QR
+                                    </div>
+                                )}
                             </div>
 
-                            <a
-                                href={qrUrl}
-                                target="_blank"
-                                rel="noreferrer noopener"
-                                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-line bg-canvas px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9"
-                            >
-                                Buka gambar QR
-                            </a>
+                            {qrDownloadUrl && (
+                                <a
+                                    href={qrDownloadUrl}
+                                    download={`qr-${link.slug}.svg`}
+                                    className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-line bg-canvas px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink sm:min-h-9"
+                                >
+                                    Unduh gambar QR
+                                </a>
+                            )}
                         </div>
                     </section>
 
