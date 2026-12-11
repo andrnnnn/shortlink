@@ -1,3 +1,4 @@
+use app::http::handlers::links::validate_safe_target_url;
 use app::jobs::RecordLinkClick;
 use app::models::{Link, User};
 use laravel::model::create;
@@ -167,6 +168,65 @@ async fn expired_links_render_unavailable_page(app: Application) -> laravel::Res
     app.travel(2.hours());
 
     app.get("/flash-sale").await.assert_ok();
+
+    Ok(())
+}
+
+#[laravel::test]
+fn target_url_validation_rejects_internal_userinfo_and_self_loop_urls() {
+    assert!(validate_safe_target_url("https://laravel.com/rust", Some("https://short.test")).is_ok());
+    assert!(validate_safe_target_url("http://example.com:8080/path?a=1", Some("https://short.test")).is_ok());
+
+    let rejected = [
+        "https://trusted.com@evil.com",
+        "https://user:pass@example.com/path",
+        r"https://trusted.com\@evil.com",
+        "http://localhost:8000/admin",
+        "http://app.localhost/login",
+        "http://service.internal/secret",
+        "http://metadata.google.internal/computeMetadata/v1/",
+        "http://127.0.0.1:8000/",
+        "http://10.0.0.1/",
+        "http://172.16.0.1/",
+        "http://192.168.1.1/",
+        "http://169.254.169.254/latest/meta-data/",
+        "http://100.64.0.1/",
+        "http://[::1]:8000/",
+        "http://[::ffff:127.0.0.1]/",
+        "http://[fc00::1]/",
+        "http://[fe80::1]/",
+        "http://2130706433/",
+        "http://0x7f000001/",
+        "http://0177.0.0.1/",
+        "http://127.1/",
+        "https://short.test/promo",
+    ];
+
+    for url in rejected {
+        assert!(
+            validate_safe_target_url(url, Some("https://short.test")).is_err(),
+            "expected {url} to be rejected",
+        );
+    }
+}
+
+#[laravel::test]
+async fn unsafe_target_urls_are_rejected(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    for bad_url in [
+        "http://127.0.0.1:8000/login",
+        "http://169.254.169.254/latest/meta-data/",
+        "https://trusted.com@evil.com",
+        "http://localhost/admin",
+    ] {
+        app.post("/links")
+            .acting_as(&user)
+            .json(json!({ "target_url": bad_url }))
+            .await
+            .assert_status(422)
+            .assert_invalid(&["target_url"]);
+    }
 
     Ok(())
 }
